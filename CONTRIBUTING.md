@@ -73,6 +73,21 @@ New API comes with a test, in one of two places:
 - `<module>/src/test` for logic that needs no server, written with [Kotest](https://kotest.io).
 - `test-plugin/` for everything that needs one. `./gradlew serverTest` starts a Paper and a Purpur server with this plugin, runs its tests on the main thread and stops them again. It accepts the [Minecraft EULA](https://aka.ms/MinecraftEULA) for these servers.
 
+## Website and guides
+
+The guides on [paplin.jarox.dev](https://paplin.jarox.dev) are Markdown files in `website/src/content/docs/`, built with [Starlight](https://starlight.astro.build). With [Bun](https://bun.sh):
+
+```bash
+cd website
+bun install
+bun run dev      # live reload
+bun run build    # build and check internal links
+```
+
+- New API comes with a section in a guide. Compile the examples before you commit them.
+- Write `%PAPLIN%`, `%MINECRAFT%`, `%KOTLIN%`, `%COMMANDAPI%` or `%PAPERWEIGHT%` in code blocks instead of a version. The build fills them in from `gradle.properties` and `gradle/libs.versions.toml`.
+- Cloudflare builds and publishes every push to `master`. The API reference is built from the KDoc and published on GitHub Pages with each release, `/api/` leads there.
+
 ## Testing downstream in the example project
 
 To try your changes in a real plugin:

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://paplin.jarox.dev/sitemap-index.xml

@@ -1,0 +1,3 @@
+# Dokka needs a Paper build, so the release workflow publishes the API reference on GitHub Pages
+/api https://jaroxcraft.github.io/paplin/ 302
+/api/* https://jaroxcraft.github.io/paplin/:splat 302

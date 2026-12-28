@@ -48,3 +48,23 @@ jobs:
 
       - name: Run the tests on Paper and Purpur
         run: ./gradlew serverTest
+
+  website:
+    name: website
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: website
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: website/package.json
+
+      - run: bun install --frozen-lockfile
+
+      - name: Build the website and check its links
+        run: bun run build

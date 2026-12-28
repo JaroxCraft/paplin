@@ -1,0 +1,8 @@
+{
+  "name": "paplin-website",
+  "compatibility_date": "2026-12-23",
+  "assets": { "directory": "./dist", "not_found_handling": "404-page" },
+  // Production on paplin.jarox.dev, Previews of other branches on <preview>.paplin.jarox.dev
+  "routes": [{ "pattern": "paplin.jarox.dev", "custom_domain": true, "previews_enabled": true }],
+  "previews": {},
+}
