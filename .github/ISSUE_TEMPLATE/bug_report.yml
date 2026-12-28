@@ -1,0 +1,33 @@
+name: Bug report
+description: Something in Paplin does not work as documented
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: code
+    attributes:
+      label: Code to reproduce it
+      render: kotlin
+  - type: input
+    id: paplin
+    attributes:
+      label: Paplin version
+      placeholder: e.g. 1.2.1+26.2
+    validations:
+      required: true
+  - type: input
+    id: paper
+    attributes:
+      label: Paper version
+      description: Output of /version
+  - type: textarea
+    id: log
+    attributes:
+      label: Stack trace or server log
+      render: text

@@ -26,10 +26,44 @@ This adds a hook that runs `ktlintCheck` on staged `.kt` files before every comm
 ```bash
 ./gradlew build               # compile + check
 ./gradlew ktlintFormat        # auto-format (run before committing)
-./gradlew ktlintCheck         # check-only (what CI and the hook run)
+./gradlew ktlintCheck         # check-only (what the hook runs)
+./gradlew check               # everything CI runs
 ```
 
-Branch names: `feat/your-feature`, `fix/issue-description`, `chore/what-changed`.
+## Branches, commits and pull requests
+
+`master` only changes through pull requests, merged with squash. The `conventions` check enforces the names below.
+
+**Commits and pull request titles** follow [Conventional Commits](https://www.conventionalcommits.org). The squash commit takes the title of the pull request, and the release notes list these titles, so describe the change for someone using the library:
+
+```text
+<type>(<scope>): <what changes, in English, lower case, no period>
+```
+
+**Branches** use the same types, with a short description in kebab-case:
+
+```text
+<type>/<short-description>
+```
+
+| Type | For | Example branch | Example title |
+|---|---|---|---|
+| `feat` | New API | `feat/title-helpers` | `feat(chat): add title helpers` |
+| `fix` | Bug fixes | `fix/listener-leak` | `fix(event): unregister listeners on disable` |
+| `perf` | Faster, same behavior | `perf/component-builder` | `perf(chat): allocate fewer components` |
+| `refactor` | Restructured, same behavior | `refactor/scheduler` | `refactor(scheduler): share the task builder` |
+| `docs` | Documentation, website, README | `docs/command-guide` | `docs: explain subcommands` |
+| `test` | Only tests | `test/item-dsl` | `test(item): cover enchantments` |
+| `build` | Gradle, Minecraft and other versions | `build/minecraft-26.3` | `build: update to Minecraft 26.3` |
+| `ci` | GitHub Actions | `ci/cache-gradle` | `ci: cache Gradle` |
+| `chore` | Releases and the rest | `chore/release-1.3.0` | `chore: release 1.3.0+26.3` |
+
+`revert` and `style` are allowed too.
+
+- The scope is optional and names the package or module in lower case, e.g. `chat`, `event`, `scheduler`.
+- A `!` after the type or scope (`feat(event)!: …`) marks a breaking change and needs a MAJOR version.
+- One concern per pull request. Fill in the template: what changes, how you verified it, what could break.
+- Code, comments, commits and documentation are in English.
 
 ## Testing downstream in the example project
 
@@ -95,15 +129,11 @@ minecraft = "26.1.2"
    minecraft = "26.1.2"
    ```
 
-3. Commit directly to `master`:
-   ```bash
-   git add gradle.properties gradle/libs.versions.toml
-   git commit -m "chore: release 1.1.0+26.1.2"
-   git push origin master
-   ```
+3. Open a pull request from `chore/release-1.1.0` titled `chore: release 1.1.0+26.1.2` and merge it.
 
-4. Tag the commit. The tag must exactly match the versions in the project files:
+4. Tag the merged commit. The tag must exactly match the versions in the project files:
    ```bash
+   git switch master && git pull
    git tag v1.1.0+26.1.2
    git push origin v1.1.0+26.1.2
    ```

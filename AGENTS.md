@@ -21,6 +21,16 @@ Kotlin library wrapping Paper Minecraft server API with idiomatic Kotlin DSLs. P
 ./gradlew publish        # requires REPSY_USER + REPSY_PASSWORD env vars
 ```
 
+## Conventions
+
+Enforced by `.github/workflows/conventions.yml`, details in `CONTRIBUTING.md`.
+
+- **Never push to `master`.** Every change is a pull request, merged with squash.
+- **Titles and commits:** Conventional Commits in English, lower case, no period: `feat(chat): add title helpers`. `!` marks a breaking change.
+- **Branches:** `<type>/<kebab-case>` with the same types: `feat/title-helpers`. Never `feature/` or `bugfix/`.
+- **Types:** `feat`, `fix`, `perf`, `revert`, `docs`, `refactor`, `test`, `build`, `ci`, `chore`, `style`.
+- One concern per pull request, body from `.github/pull_request_template.md`.
+
 ## Releases
 
 Tag-driven. Push a `v*` tag → `release.yml` validates tag matches versions in `gradle.properties` and `gradle/libs.versions.toml`, publishes, polls Repsy for 60s, creates GitHub Release.

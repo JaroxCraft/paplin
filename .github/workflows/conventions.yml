@@ -1,0 +1,39 @@
+name: Conventions
+
+# Separate from ci.yml, so editing a title does not build everything again.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+concurrency:
+  group: conventions-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  conventions:
+    name: conventions
+    runs-on: ubuntu-latest
+    env:
+      TITLE: ${{ github.event.pull_request.title }}
+      BRANCH: ${{ github.head_ref }}
+    steps:
+      - name: Check the title and the branch name
+        run: |
+          TYPES='feat|fix|perf|revert|docs|refactor|test|build|ci|chore|style'
+          FAILED=0
+
+          # The squash commit takes the title of the pull request.
+          if ! printf '%s' "$TITLE" | grep -Eq "^($TYPES)(\([a-z0-9-]+\))?!?: [^A-Z ].*[^. ]$"; then
+            echo "::error::Title \"$TITLE\" must look like \"feat(chat): add title helpers\" (see CONTRIBUTING.md)"
+            FAILED=1
+          fi
+
+          # Renovate names its own branches.
+          if ! printf '%s' "$BRANCH" | grep -Eq "^(($TYPES)/[a-z0-9]+([.-][a-z0-9]+)*|renovate/.+)$"; then
+            echo "::error::Branch \"$BRANCH\" must look like \"feat/title-helpers\" (see CONTRIBUTING.md)"
+            FAILED=1
+          fi
+
+          exit "$FAILED"

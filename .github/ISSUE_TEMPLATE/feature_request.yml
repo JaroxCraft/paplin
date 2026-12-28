@@ -1,0 +1,16 @@
+name: Feature request
+description: Suggest an addition or improvement
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is cumbersome today?
+      description: Ideally with the plain Paper code you have to write now.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How should it look with Paplin?
+      render: kotlin
