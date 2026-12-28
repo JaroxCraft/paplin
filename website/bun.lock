@@ -6,7 +6,7 @@
       "name": "paplin-website",
       "dependencies": {
         "@astrojs/starlight": "^0.43.4",
-        "@fontsource-variable/onest": "^5.3.2",
+        "@fontsource-variable/onest": "^6.0.0",
         "astro": "^7.5.3",
       },
       "devDependencies": {
@@ -109,7 +109,7 @@
 
     "@expressive-code/plugin-text-markers": ["@expressive-code/plugin-text-markers@0.44.4", "", { "dependencies": { "@expressive-code/core": "^0.44.4" } }, "sha512-cfjqsNh4oYikxFeylXKhZ0BxvrwIIztu+g5JFFObYMO3YTmHwv66DrHCh91wTgTGz0q4+Tj/iTIYkngqCpX0Cg=="],
 
-    "@fontsource-variable/onest": ["@fontsource-variable/onest@5.3.2", "", {}, "sha512-rxvxSvCVTwzIX8tg6GCrvhlumgTmLF1ehIVlUXrw+uiX4neFgS5g8eT3zalksoXjlUzY3igg9Rr72h3hKbwc4w=="],
+    "@fontsource-variable/onest": ["@fontsource-variable/onest@6.0.1", "", {}, "sha512-ymKWxa6+mKh7KUeYizYFyLdnNVj0NiM/QdaYMpHNOS/ePFyw5lw8uFesgjWZ7LZiCzRWQQFX0wR0khcVhlzCUw=="],
 
     "@img/colour": ["@img/colour@1.1.0", "", {}, "sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ=="],
 
