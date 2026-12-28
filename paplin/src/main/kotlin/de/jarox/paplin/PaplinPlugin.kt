@@ -4,46 +4,38 @@ import dev.jorel.commandapi.CommandAPI
 import dev.jorel.commandapi.CommandAPIPaperConfig
 import org.bukkit.plugin.java.JavaPlugin
 
-@Suppress("unused")
-abstract class PaplinPlugin : JavaPlugin() {
-    /**
-     * Method to be overridden for custom load logic.
-     * This method is called during the plugin's load phase.
-     * @see JavaPlugin.onLoad
-     */
-    open fun load() {}
+/**
+ * Base class for the main class of a plugin. It starts and stops the CommandAPI, so commands can be registered in
+ * [enable].
+ *
+ * ```kotlin
+ * class MyPlugin : PaplinPlugin() {
+ *     override fun enable() {
+ *         listen<PlayerJoinEvent> { it.player.sendMessage(component("Welcome!")) }
+ *     }
+ * }
+ * ```
+ */
+public abstract class PaplinPlugin : JavaPlugin() {
+    /** Called while the server loads plugins, before the worlds exist. */
+    public open fun load() {}
 
-    /**
-     * This method is called during the plugin's enable phase.
-     * @see JavaPlugin.onEnable
-     */
-    open fun enable() {}
+    /** Called when the plugin is enabled: register commands and listeners here. */
+    public open fun enable() {}
 
-    /**
-     * This method is called during the plugin's disable phase.
-     * @see JavaPlugin.onDisable
-     */
-    open fun disable() {}
+    /** Called when the plugin is disabled, also if [enable] failed. */
+    public open fun disable() {}
 
-    /**
-     * Initializes the CommandAPI, then calls the load method.
-     */
     final override fun onLoad() {
         CommandAPI.onLoad(CommandAPIPaperConfig(this))
         load()
     }
 
-    /**
-     * Enables the CommandAPI and calls the enable method.
-     */
     final override fun onEnable() {
         CommandAPI.onEnable()
         enable()
     }
 
-    /**
-     * Calls the disable method and disables the CommandAPI gracefully.
-     */
     final override fun onDisable() {
         try {
             disable()

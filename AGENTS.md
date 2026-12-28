@@ -90,8 +90,9 @@ A feature gets its own `paplin-<name>` module only if it needs a new dependency.
 Core source: `paplin/src/main/kotlin/de/jarox/paplin/`
 
 - **Plugin lifecycle:** `PaplinPlugin.kt` — abstract base extending `JavaPlugin`
-- **Command DSL:** `command/` — Brigadier wrapper (`command { }`, `argument<T>()`, `runs { }`)
-- **Event DSL:** `event/Listeners.kt` — `listen<EventType>(plugin) { }`, `listener.register(plugin)`
+- **Commands:** the Kotlin DSL of the [CommandAPI](https://docs.commandapi.dev), started and stopped by `PaplinPlugin`
+- **Events:** `event/Listeners.kt` — `plugin.listen<EventType> { }`, `listener.unregister()`
+- **Scheduler:** `scheduler/` — `plugin.runSync`, `runAsync`, `runTimer` with `kotlin.time.Duration`, `20.ticks`
 - **Chat:** `chat/ComponentBuilder.kt` — Kyori Adventure fluent builder
 - **Extensions:** `extension/` — `server`, `onlinePlayers`, `broadcast()`
 - **NMS annotation:** `annotation/NMS.kt` — opt-in for version-fragile APIs

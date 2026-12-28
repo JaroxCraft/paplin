@@ -1,29 +1,23 @@
-@file:Suppress("unused")
-
 package de.jarox.paplin.extension
 
 import de.jarox.paplin.annotation.NMS
 import net.kyori.adventure.text.Component
 import org.bukkit.Bukkit
+import org.bukkit.Server
 import org.bukkit.craftbukkit.CraftServer
+import org.bukkit.entity.Player
 
-/**
- * Returns the current server instance.
- */
-val server get() = Bukkit.getServer()
+/** The running server. */
+public val server: Server get() = Bukkit.getServer()
 
-/**
- * Returns the current server instance cast to CraftServer.
- * This provides access to NMS APIs.
- *
- * @throws ClassCastException if the server is not a CraftServer
- */
+/** The running server with access to its internals. */
 @NMS
-val craftServer get() = server as CraftServer
+public val craftServer: CraftServer get() = server as CraftServer
 
-/**
- * Broadcasts a message to all players on the server.
- *
- * @param msg the component to broadcast
- */
-fun broadcast(msg: Component) = server.broadcast(msg)
+/** All players on the server. This is a live view: copy it before you kick or teleport between servers in a loop. */
+public val onlinePlayers: Collection<Player> get() = server.onlinePlayers
+
+/** Sends [message] to all players and the console. */
+public fun broadcast(message: Component) {
+    server.sendMessage(message)
+}
