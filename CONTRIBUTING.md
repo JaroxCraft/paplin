@@ -27,7 +27,8 @@ This adds a hook that runs `ktlintCheck` on staged `.kt` files before every comm
 ./gradlew build               # compile + check
 ./gradlew ktlintFormat        # auto-format (run before committing)
 ./gradlew ktlintCheck         # check-only (what the hook runs)
-./gradlew check               # everything CI runs
+./gradlew check               # formatting, compile and unit tests
+./gradlew serverTest          # tests on a real Paper server
 ```
 
 ## Branches, commits and pull requests
@@ -65,9 +66,16 @@ This adds a hook that runs `ktlintCheck` on staged `.kt` files before every comm
 - One concern per pull request. Fill in the template: what changes, how you verified it, what could break.
 - Code, comments, commits and documentation are in English.
 
+## Tests
+
+New API comes with a test, in one of two places:
+
+- `<module>/src/test` for logic that needs no server, written with [Kotest](https://kotest.io).
+- `test-plugin/` for everything that needs one. `./gradlew serverTest` starts a Paper server with this plugin, runs its tests on the main thread and stops again. It accepts the [Minecraft EULA](https://aka.ms/MinecraftEULA) for this server.
+
 ## Testing downstream in the example project
 
-There is no in-library test suite. To test DSL changes against a real plugin:
+To try your changes in a real plugin:
 
 1. Publish to local Maven:
    ```bash
@@ -75,19 +83,14 @@ There is no in-library test suite. To test DSL changes against a real plugin:
    # publishes de.jarox:paplin:{paplinVersion}+{minecraftVersion} to ~/.m2
    ```
 
-2. In the example project, temporarily add `mavenLocal()` to the `repositories` block in `build.gradle.kts` — before `maven { url = ... }` so it takes priority.
-
-3. Build and run:
+2. Set the `paplin` version in the example project's `gradle/libs.versions.toml`, then build and run it with your local build:
    ```bash
-   ./gradlew build
-   ./gradlew runServer
+   ./gradlew runServer -PuseMavenLocal=true
    ```
-
-4. Remove `mavenLocal()` before committing the example project.
 
 ## How versioning works
 
-Published artifact: `de.jarox:paplin:{paplinVersion}+{minecraftVersion}`
+Every module is published with the same version: `de.jarox:<module>:{paplinVersion}+{minecraftVersion}`
 
 Versions are split across two files:
 
@@ -99,7 +102,7 @@ paplinVersion=1.0.0
 ```toml
 # gradle/libs.versions.toml
 [versions]
-minecraft = "26.1.2"
+minecraft = "26.4.1"
 ```
 
 | Situation | `paplinVersion` | `minecraftVersion` |

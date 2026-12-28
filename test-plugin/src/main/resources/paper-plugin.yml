@@ -1,0 +1,4 @@
+name: PaplinTest
+version: "${version}"
+main: de.jarox.paplin.test.TestPlugin
+api-version: "${minecraft}"

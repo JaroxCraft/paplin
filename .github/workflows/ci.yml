@@ -30,3 +30,21 @@ jobs:
 
       - name: Check formatting, compile and test
         run: ./gradlew check
+
+  server-test:
+    name: server-test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Run the tests on a Paper server
+        run: ./gradlew serverTest

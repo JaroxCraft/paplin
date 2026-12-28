@@ -5,4 +5,10 @@ pluginManagement {
     }
 }
 
-rootProject.name = "Paplin"
+rootProject.name = "paplin-parent"
+
+// Libraries: the project name is the artifact ID
+include("paplin")
+
+// Runs the libraries on a real server, never published
+include("test-plugin")
