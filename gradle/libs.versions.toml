@@ -5,13 +5,19 @@ minecraft = "26.4.1"
 paper = "26.4.1.build.93-beta"
 # First version with Minecraft 26.4. Paplin stays a pre-release until 12.2.0 is final.
 commandapi = "12.2.0-SNAPSHOT"
+kotest = "6.3.0"
 
 [libraries]
 commandapi-paper-core = { module = "dev.jorel:commandapi-paper-core", version.ref = "commandapi" }
 commandapi-kotlin-paper = { module = "dev.jorel:commandapi-kotlin-paper", version.ref = "commandapi" }
+commandapi-paper-shade = { module = "dev.jorel:commandapi-paper-shade", version.ref = "commandapi" }
+kotest-runner-junit5 = { module = "io.kotest:kotest-runner-junit5", version.ref = "kotest" }
+kotest-assertions-core = { module = "io.kotest:kotest-assertions-core", version.ref = "kotest" }
 
 [plugins]
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 dokka = { id = "org.jetbrains.dokka", version = "2.3.1" }
 paperweight-userdev = { id = "io.papermc.paperweight.userdev", version = "2.0.0-beta.24" }
 ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlint-plugin" }
+shadow = { id = "com.gradleup.shadow", version = "9.6.1" }
+run-paper = { id = "xyz.jpenilla.run-paper", version = "3.2.0" }

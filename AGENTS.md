@@ -2,11 +2,11 @@
 
 ## What this is
 
-Kotlin library wrapping Paper Minecraft server API with idiomatic Kotlin DSLs. Published to Repsy Maven. No application entrypoint — consumed by downstream plugin projects. No test suite.
+Kotlin library wrapping Paper Minecraft server API with idiomatic Kotlin DSLs. Published to Repsy Maven. No application entrypoint — consumed by downstream plugin projects.
 
 ## Critical facts
 
-- **Java target: 25** (not 21 — CLAUDE.md is stale)
+- **Java target: 25**
 - **Version format:** `$paplinVersion+$minecraftVersion` (uses `+`, SemVer build metadata). The `+` separator is intentional — Maven resolves it fine on Repsy.
 - **Default branch is `master`**. CI workflows are configured for `master`.
 - **Repsy is public for reads** — no auth needed to fetch artifacts.
@@ -14,10 +14,11 @@ Kotlin library wrapping Paper Minecraft server API with idiomatic Kotlin DSLs. P
 ## Commands
 
 ```bash
-./gradlew check          # ktlintCheck + compile (what CI runs)
+./gradlew check          # ktlintCheck + compile + unit tests
+./gradlew serverTest     # runs test-plugin on a real Paper server, then stops it
 ./gradlew ktlintFormat   # auto-format
 ./gradlew ktlintCheck    # check-only
-./gradlew build          # compile only
+./gradlew build          # check + JARs
 ./gradlew publish        # requires REPSY_USER + REPSY_PASSWORD env vars
 ```
 
@@ -51,7 +52,7 @@ paplinVersion=1.0.0
 ```toml
 # gradle/libs.versions.toml
 [versions]
-minecraft = "26.2"
+minecraft = "26.4.1"
 ```
 
 | Situation | paplinVersion | minecraftVersion |
@@ -64,13 +65,13 @@ minecraft = "26.2"
 
 Pre-release tags (e.g. `v1.0.0-beta.1+26.1.2`) create GitHub Releases marked as pre-release.
 
-## Downstream testing
+## Tests
 
-No in-library tests. To verify changes against a real plugin:
+- **Unit tests** (Kotest, `<module>/src/test`): logic that needs no server.
+- **Server tests** (`test-plugin/`): everything that touches Bukkit registries, events, the scheduler or commands. `test("name") { }` runs on the main thread, `wait(ticks)` lets the server tick. There is no player on this server.
+- New API needs a test in one of the two.
 
-1. `./gradlew publishToMavenLocal` (publishes to `~/.m2`)
-2. Add `mavenLocal()` before the Repsy repo in the example project's `build.gradle.kts`
-3. Build example project, remove `mavenLocal()` before committing
+Against a real plugin: `./gradlew publishToMavenLocal`, then build the plugin with `-PuseMavenLocal=true` (`paplin-example-project` and `levelborder-manhunt` support it).
 
 ## `@NMS` policy
 
@@ -78,7 +79,15 @@ Any code calling Paper NMS internals must be annotated `@OptIn(NMS::class)` at c
 
 ## Architecture
 
-Source: `src/main/kotlin/de/jarox/paplin/`
+|Module|Artifact|
+|---|---|
+|`paplin/`|`de.jarox:paplin`, the core without extra dependencies|
+|`test-plugin/`|not published, server tests|
+|`buildSrc/`|`paplin.kotlin` (every module) and `paplin.library` (published modules)|
+
+A feature gets its own `paplin-<name>` module only if it needs a new dependency. Otherwise it is a package in `paplin/`.
+
+Core source: `paplin/src/main/kotlin/de/jarox/paplin/`
 
 - **Plugin lifecycle:** `PaplinPlugin.kt` — abstract base extending `JavaPlugin`
 - **Command DSL:** `command/` — Brigadier wrapper (`command { }`, `argument<T>()`, `runs { }`)
