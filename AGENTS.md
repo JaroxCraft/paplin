@@ -99,6 +99,8 @@ Core source: `paplin/src/main/kotlin/de/jarox/paplin/`
 - **Chat:** `chat/` — `component { }`, `mini("<red>…")`, and `showTitle`, `playSound`, `bossBar` for any `Audience`
 - **Items:** `item/ItemBuilder.kt` — `item(Material.STICK) { }`, `stack.edit { }`, based on data components
 - **Menus:** `gui/Gui.kt` — `plugin.gui(title, rows) { button(row, column, item) { } }`. Listeners only exist while a menu is open.
+- **Scoreboard:** `scoreboard/` — `sidebar(title, lines)`, `mainScoreboard.team("red") { }`
+- **Countdown:** `scheduler/Countdown.kt` — `plugin.countdown(10.seconds, onSecond = { }) { }`
 - **Persistent data:** `data/DataKey.kt` — `plugin.dataKey<Int>("coins")`, `player[coins] = 5`
 - **Extensions:** `extension/` — `server`, `onlinePlayers`, `broadcast()`
 - **NMS annotation:** `annotation/NMS.kt` — opt-in for version-fragile APIs
