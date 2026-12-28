@@ -13,6 +13,7 @@ class TestPlugin : PaplinPlugin() {
                 purpurTests()
                 chatTests()
                 dataTests()
+                itemTests()
             }
 
         // Runs with the first tick, when the server is ready
