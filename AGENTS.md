@@ -15,7 +15,7 @@ Kotlin library wrapping Paper Minecraft server API with idiomatic Kotlin DSLs. P
 
 ```bash
 ./gradlew check          # ktlintCheck + compile + unit tests
-./gradlew serverTest     # runs test-plugin on a real Paper server, then stops it
+./gradlew serverTest     # runs test-plugin on real Paper and Purpur servers (paperTest, purpurTest)
 ./gradlew ktlintFormat   # auto-format
 ./gradlew ktlintCheck    # check-only
 ./gradlew build          # check + JARs
@@ -82,8 +82,11 @@ Any code calling Paper NMS internals must be annotated `@OptIn(NMS::class)` at c
 |Module|Artifact|
 |---|---|
 |`paplin/`|`de.jarox:paplin`, the core without extra dependencies|
+|`paplin-purpur/`|`de.jarox:paplin-purpur`, Purpur features that do nothing on Paper|
 |`test-plugin/`|not published, server tests|
-|`buildSrc/`|`paplin.kotlin` (every module) and `paplin.library` (published modules)|
+|`buildSrc/`|`paplin.kotlin` (every module), `paplin.paper` (compiles against Paper), `paplin.library` (published modules)|
+
+**Every module runs on Paper and Purpur.** All of them compile against Paper, except `paplin-purpur`, which compiles against the Purpur API. Its functions check `isPurpur` first and never expose a Purpur type, because plugins compile against Paper.
 
 A feature gets its own `paplin-<name>` module only if it needs a new dependency. Otherwise it is a package in `paplin/`.
 

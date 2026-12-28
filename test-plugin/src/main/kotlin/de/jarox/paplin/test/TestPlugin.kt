@@ -10,6 +10,7 @@ class TestPlugin : PaplinPlugin() {
                 commandTests()
                 eventTests()
                 schedulerTests()
+                purpurTests()
             }
 
         // Runs with the first tick, when the server is ready
