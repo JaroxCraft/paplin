@@ -19,6 +19,11 @@ val ghRepoUrl = "https://github.com/jaroxcraft/paplin"
 
 repositories {
     mavenCentral()
+    maven("https://central.sonatype.com/repository/maven-snapshots/") {
+        name = "CentralSnapshots"
+        mavenContent { snapshotsOnly() }
+        content { includeGroup("dev.jorel") }
+    }
 }
 
 dependencies {
