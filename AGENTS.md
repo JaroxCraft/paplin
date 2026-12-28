@@ -83,6 +83,7 @@ Any code calling Paper NMS internals must be annotated `@OptIn(NMS::class)` at c
 |---|---|
 |`paplin/`|`de.jarox:paplin`, the core without extra dependencies|
 |`paplin-purpur/`|`de.jarox:paplin-purpur`, Purpur features that do nothing on Paper|
+|`paplin-coroutines/`|`de.jarox:paplin-coroutines`, `plugin.launch { }`, `mainThread`, `awaitEvent`|
 |`test-plugin/`|not published, server tests|
 |`buildSrc/`|`paplin.kotlin` (every module), `paplin.paper` (compiles against Paper), `paplin.library` (published modules)|
 

@@ -20,6 +20,7 @@ val purpurServer = configurations.create("purpurServer")
 dependencies {
     implementation(project(":paplin"))
     implementation(project(":paplin-purpur"))
+    implementation(project(":paplin-coroutines"))
     implementation(libs.commandapi.paper.shade)
     implementation(kotlin("test"))
 
