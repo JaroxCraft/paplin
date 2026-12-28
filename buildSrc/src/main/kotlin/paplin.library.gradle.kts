@@ -1,4 +1,4 @@
-// A published module: unit tests, documentation and the Repsy publication
+// A published module: explicit API, unit tests, documentation and the Repsy publication
 
 plugins {
     id("paplin.kotlin")
@@ -9,6 +9,10 @@ plugins {
 
 val libs = the<VersionCatalogsExtension>().named("libs")
 val ghRepoUrl = "https://github.com/JaroxCraft/paplin"
+
+kotlin {
+    explicitApi()
+}
 
 java {
     withSourcesJar()

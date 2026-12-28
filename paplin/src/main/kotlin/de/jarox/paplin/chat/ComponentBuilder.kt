@@ -1,117 +1,81 @@
-@file:Suppress("MemberVisibilityCanBePrivate", "Unused")
-
 package de.jarox.paplin.chat
 
 import net.kyori.adventure.text.Component
-import net.kyori.adventure.text.Component.empty
-import net.kyori.adventure.text.Component.newline
 import net.kyori.adventure.text.format.TextColor
 import net.kyori.adventure.text.format.TextDecoration
 
-/**
- * Opens a [ComponentBuilder].
- *
- * @param baseText the text you want to begin with, you can also let it empty
- * @param builder the builder which can be used to set the style and add child text components
- */
-inline fun component(
-    baseText: String = "",
-    builder: ComponentBuilder.() -> Unit = { },
-) = ComponentBuilder(baseText).apply(builder).build()
+@DslMarker
+public annotation class ComponentDsl
 
 /**
- * Fluent builder for creating Adventure [Component] objects with style support.
+ * Creates a text component.
  *
- * @property baseCmp the base component to build upon
+ * ```kotlin
+ * component("Hello ") {
+ *     color = NamedTextColor.GRAY
+ *     text(player.name) { bold = true }
+ * }
+ * ```
  */
-class ComponentBuilder(
-    val baseCmp: Component,
+public inline fun component(
+    text: String = "",
+    builder: ComponentBuilder.() -> Unit = {},
+): Component = component(Component.text(text), builder)
+
+/** Creates a component that starts with [base]. Styles that are not set in [builder] stay as they are. */
+public inline fun component(
+    base: Component,
+    builder: ComponentBuilder.() -> Unit,
+): Component = ComponentBuilder(base).apply(builder).build()
+
+/** Styles a component and appends others to it, which inherit its style. Use it through [component]. */
+@ComponentDsl
+public class ComponentBuilder(
+    private val base: Component,
 ) {
-    constructor(baseTxt: String) : this(Component.text(baseTxt))
+    private val children = mutableListOf<Component>()
 
-    /** Whether the text should be bold. */
-    var bold: Boolean? = null
+    public var bold: Boolean? = null
+    public var italic: Boolean? = null
+    public var underlined: Boolean? = null
+    public var strikethrough: Boolean? = null
+    public var obfuscated: Boolean? = null
+    public var color: TextColor? = null
 
-    /** Whether the text should be italic. */
-    var italic: Boolean? = null
-
-    /** Whether the text should be underlined. */
-    var underline: Boolean? = null
-
-    /** Whether the text should be strikethrough. */
-    var strikethrough: Boolean? = null
-
-    /** Whether the text should be obfuscated. */
-    var obfuscate: Boolean? = null
-
-    /** The text color. */
-    var color: TextColor? = null
-
-    /** The text being built up. */
-    var siblingText = empty()
-
-    /**
-     * Appends a text component with optional styling.
-     *
-     * @param text the text to append
-     * @param builder the builder for styling the new text
-     */
-    inline fun text(
-        text: String = "",
-        builder: ComponentBuilder.() -> Unit = { },
+    /** Appends [text] with its own style. */
+    public inline fun text(
+        text: String,
+        builder: ComponentBuilder.() -> Unit = {},
     ) {
-        siblingText = siblingText.append(ComponentBuilder(text).apply(builder).build())
+        append(ComponentBuilder(Component.text(text)).apply(builder).build())
     }
 
-    /**
-     * Appends an existing component with optional styling.
-     *
-     * @param component the component to append
-     * @param builder the builder for styling the component
-     */
-    inline fun component(
-        component: Component,
-        builder: ComponentBuilder.() -> Unit = { },
-    ) {
-        siblingText = siblingText.append(ComponentBuilder(component).apply(builder).build())
+    /** Appends an existing component. */
+    public fun append(component: Component) {
+        children += component
     }
 
-    /** Appends a newline character. */
-    fun newLine() {
-        siblingText = siblingText.append(newline())
+    /** Continues on the next line. */
+    public fun newLine() {
+        append(Component.newline())
     }
 
-    /** Appends two newline characters (empty line). */
-    fun emptyLine() {
+    /** Leaves one line empty. */
+    public fun emptyLine() {
         newLine()
         newLine()
     }
 
-    /**
-     * Builds and returns the final component.
-     *
-     * @return the built component
-     */
-    fun build(): Component =
-        if (siblingText.children().isNotEmpty()) {
-            baseCmp.stylize().append(siblingText.stylize())
-        } else {
-            baseCmp.stylize()
-        }
-
-    private fun Component.stylize(): Component {
-        val newStyle =
-            style()
-                .decorations(
-                    mapOf(
-                        TextDecoration.BOLD to TextDecoration.State.byBoolean(bold),
-                        TextDecoration.ITALIC to TextDecoration.State.byBoolean(italic),
-                        TextDecoration.UNDERLINED to TextDecoration.State.byBoolean(underline),
-                        TextDecoration.STRIKETHROUGH to TextDecoration.State.byBoolean(strikethrough),
-                        TextDecoration.OBFUSCATED to TextDecoration.State.byBoolean(obfuscate),
-                    ),
-                ).let { s -> color?.let(s::color) ?: s }
-
-        return style(newStyle)
+    public fun build(): Component {
+        val style =
+            base.style().edit { style ->
+                color?.let(style::color)
+                bold?.let { style.decoration(TextDecoration.BOLD, it) }
+                italic?.let { style.decoration(TextDecoration.ITALIC, it) }
+                underlined?.let { style.decoration(TextDecoration.UNDERLINED, it) }
+                strikethrough?.let { style.decoration(TextDecoration.STRIKETHROUGH, it) }
+                obfuscated?.let { style.decoration(TextDecoration.OBFUSCATED, it) }
+            }
+        return base.style(style).append(children)
     }
 }

@@ -1,54 +1,56 @@
-@file:Suppress("unused")
-
 package de.jarox.paplin.scheduler
 
 import org.bukkit.plugin.Plugin
+import org.bukkit.scheduler.BukkitRunnable
 import org.bukkit.scheduler.BukkitTask
+import kotlin.time.Duration
 
 /**
- * Runs a task synchronously on the main server thread, optionally delayed.
+ * Runs [block] on the main thread with the next tick, or after [delay].
  *
- * @param ticks the delay in server ticks before execution (default: 0 = immediate)
- * @param block the code to execute on the main thread
- * @return the scheduled [BukkitTask] for cancellation or inspection
+ * ```kotlin
+ * runSync(delay = 3.seconds) { player.health = 20.0 }
+ * ```
  */
-fun Plugin.runSync(
-    ticks: Long = 0,
+public fun Plugin.runSync(
+    delay: Duration = Duration.ZERO,
     block: () -> Unit,
-): BukkitTask = server.scheduler.runTaskLater(this, block, ticks)
+): BukkitTask = server.scheduler.runTaskLater(this, block, delay.inWholeTicks)
 
 /**
- * Runs a task asynchronously off the main server thread.
- *
- * @param block the code to execute asynchronously
- * @return the scheduled [BukkitTask] for cancellation or inspection
+ * Runs [block] off the main thread, right away or after [delay]. Most of the Paper API must not be used there: go
+ * back with [runSync] first.
  */
-fun Plugin.runAsync(block: () -> Unit): BukkitTask = server.scheduler.runTaskAsynchronously(this, block)
-
-/**
- * Runs a repeating task synchronously on the main server thread.
- *
- * @param interval the interval in server ticks between executions
- * @param delay the initial delay in server ticks before the first execution (default: 0)
- * @param block the code to execute repeatedly on the main thread
- * @return the scheduled [BukkitTask] for cancellation or inspection
- */
-fun Plugin.runTimer(
-    interval: Long,
-    delay: Long = 0,
+public fun Plugin.runAsync(
+    delay: Duration = Duration.ZERO,
     block: () -> Unit,
-): BukkitTask = server.scheduler.runTaskTimer(this, block, delay, interval)
+): BukkitTask = server.scheduler.runTaskLaterAsynchronously(this, block, delay.inWholeTicks)
 
 /**
- * Runs a repeating task asynchronously off the main server thread.
+ * Runs [block] on the main thread every [interval], for the first time after [delay]. Stop it with `cancel()` inside
+ * the block or on the returned task.
  *
- * @param interval the interval in server ticks between executions
- * @param delay the initial delay in server ticks before the first execution (default: 0)
- * @param block the code to execute repeatedly off the main thread
- * @return the scheduled [BukkitTask] for cancellation or inspection
+ * ```kotlin
+ * var left = 5
+ * runTimer(interval = 1.seconds) {
+ *     if (left == 0) cancel() else broadcast(component("${left--}"))
+ * }
+ * ```
  */
-fun Plugin.runAsyncTimer(
-    interval: Long,
-    delay: Long = 0,
-    block: () -> Unit,
-): BukkitTask = server.scheduler.runTaskTimerAsynchronously(this, block, delay, interval)
+public fun Plugin.runTimer(
+    interval: Duration,
+    delay: Duration = Duration.ZERO,
+    block: BukkitRunnable.() -> Unit,
+): BukkitTask = runnable(block).runTaskTimer(this, delay.inWholeTicks, interval.inWholeTicks)
+
+/** Like [runTimer], but off the main thread. A run can start before the previous one has ended. */
+public fun Plugin.runAsyncTimer(
+    interval: Duration,
+    delay: Duration = Duration.ZERO,
+    block: BukkitRunnable.() -> Unit,
+): BukkitTask = runnable(block).runTaskTimerAsynchronously(this, delay.inWholeTicks, interval.inWholeTicks)
+
+private fun runnable(block: BukkitRunnable.() -> Unit) =
+    object : BukkitRunnable() {
+        override fun run() = block()
+    }
