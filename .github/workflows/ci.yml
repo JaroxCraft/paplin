@@ -2,25 +2,31 @@ name: CI
 
 on:
   push:
-    branches: [ master ]
+    branches: [master]
   pull_request:
-    branches: [ master ]
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
 
 jobs:
   check:
+    name: check
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: '25'
+          java-version: "25"
 
       - uses: gradle/actions/setup-gradle@v6
 
-      - name: Check formatting
-        run: ./gradlew ktlintCheck
-
-      - name: Build and test
+      - name: Check formatting, compile and test
         run: ./gradlew check
