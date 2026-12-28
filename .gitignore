@@ -33,3 +33,7 @@ replay_pid*
 # Ignore Gradle build output directory
 build
 .run
+# Website
+node_modules/
+website/dist/
+.astro/
