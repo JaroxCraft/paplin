@@ -14,4 +14,5 @@ dokka {
 
 dependencies {
     dokka(project(":paplin"))
+    dokka(project(":paplin-purpur"))
 }
