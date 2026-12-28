@@ -7,12 +7,14 @@ purpur = "26.4.1.build.2669-experimental"
 # First version with Minecraft 26.4. Paplin stays a pre-release until 12.2.0 is final.
 commandapi = "12.2.0-SNAPSHOT"
 kotest = "6.3.0"
+coroutines = "1.11.0"
 
 [libraries]
 commandapi-paper-core = { module = "dev.jorel:commandapi-paper-core", version.ref = "commandapi" }
 commandapi-kotlin-paper = { module = "dev.jorel:commandapi-kotlin-paper", version.ref = "commandapi" }
 commandapi-paper-shade = { module = "dev.jorel:commandapi-paper-shade", version.ref = "commandapi" }
 purpur-api = { module = "org.purpurmc.purpur:purpur-api", version.ref = "purpur" }
+kotlinx-coroutines = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
 kotest-runner-junit5 = { module = "io.kotest:kotest-runner-junit5", version.ref = "kotest" }
 kotest-assertions-core = { module = "io.kotest:kotest-assertions-core", version.ref = "kotest" }
 
