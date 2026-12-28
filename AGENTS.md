@@ -97,6 +97,7 @@ Core source: `paplin/src/main/kotlin/de/jarox/paplin/`
 - **Events:** `event/Listeners.kt` — `plugin.listen<EventType> { }`, `listener.unregister()`
 - **Scheduler:** `scheduler/` — `plugin.runSync`, `runAsync`, `runTimer` with `kotlin.time.Duration`, `20.ticks`
 - **Chat:** `chat/` — `component { }`, `mini("<red>…")`, and `showTitle`, `playSound`, `bossBar` for any `Audience`
+- **Persistent data:** `data/DataKey.kt` — `plugin.dataKey<Int>("coins")`, `player[coins] = 5`
 - **Extensions:** `extension/` — `server`, `onlinePlayers`, `broadcast()`
 - **NMS annotation:** `annotation/NMS.kt` — opt-in for version-fragile APIs
 
