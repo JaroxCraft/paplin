@@ -11,6 +11,7 @@ rootProject.name = "paplin-parent"
 include("paplin")
 include("paplin-purpur")
 include("paplin-coroutines")
+include("paplin-config")
 
 // Runs the libraries on a real server, never published
 include("test-plugin")
