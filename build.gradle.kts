@@ -16,4 +16,5 @@ dependencies {
     dokka(project(":paplin"))
     dokka(project(":paplin-purpur"))
     dokka(project(":paplin-coroutines"))
+    dokka(project(":paplin-config"))
 }
