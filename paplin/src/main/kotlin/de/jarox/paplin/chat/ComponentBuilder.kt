@@ -1,6 +1,7 @@
 package de.jarox.paplin.chat
 
 import net.kyori.adventure.text.Component
+import net.kyori.adventure.text.event.ClickEvent
 import net.kyori.adventure.text.format.TextColor
 import net.kyori.adventure.text.format.TextDecoration
 
@@ -42,6 +43,40 @@ public class ComponentBuilder(
     public var obfuscated: Boolean? = null
     public var color: TextColor? = null
 
+    /** Shown while the mouse is over the text. */
+    public var hover: Component? = null
+
+    /** What a click on the text does, for example [runCommand]. */
+    public var click: ClickEvent<*>? = null
+
+    /** Shows [text] while the mouse is over this text. */
+    public inline fun hover(
+        text: String,
+        builder: ComponentBuilder.() -> Unit = {},
+    ) {
+        hover = ComponentBuilder(Component.text(text)).apply(builder).build()
+    }
+
+    /** Runs a command as the player who clicks, for example `/spawn`. */
+    public fun runCommand(command: String) {
+        click = ClickEvent.runCommand(command)
+    }
+
+    /** Puts a command or text into the chat input of the player who clicks. */
+    public fun suggestCommand(command: String) {
+        click = ClickEvent.suggestCommand(command)
+    }
+
+    /** Asks the player who clicks to open a website. */
+    public fun openUrl(url: String) {
+        click = ClickEvent.openUrl(url)
+    }
+
+    /** Copies [text] to the clipboard of the player who clicks. */
+    public fun copyToClipboard(text: String) {
+        click = ClickEvent.copyToClipboard(text)
+    }
+
     /** Appends [text] with its own style. */
     public inline fun text(
         text: String,
@@ -70,6 +105,8 @@ public class ComponentBuilder(
         val style =
             base.style().edit { style ->
                 color?.let(style::color)
+                hover?.let(style::hoverEvent)
+                click?.let(style::clickEvent)
                 bold?.let { style.decoration(TextDecoration.BOLD, it) }
                 italic?.let { style.decoration(TextDecoration.ITALIC, it) }
                 underlined?.let { style.decoration(TextDecoration.UNDERLINED, it) }

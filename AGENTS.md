@@ -96,7 +96,7 @@ Core source: `paplin/src/main/kotlin/de/jarox/paplin/`
 - **Commands:** the Kotlin DSL of the [CommandAPI](https://docs.commandapi.dev), started and stopped by `PaplinPlugin`
 - **Events:** `event/Listeners.kt` — `plugin.listen<EventType> { }`, `listener.unregister()`
 - **Scheduler:** `scheduler/` — `plugin.runSync`, `runAsync`, `runTimer` with `kotlin.time.Duration`, `20.ticks`
-- **Chat:** `chat/ComponentBuilder.kt` — Kyori Adventure fluent builder
+- **Chat:** `chat/` — `component { }`, `mini("<red>…")`, and `showTitle`, `playSound`, `bossBar` for any `Audience`
 - **Extensions:** `extension/` — `server`, `onlinePlayers`, `broadcast()`
 - **NMS annotation:** `annotation/NMS.kt` — opt-in for version-fragile APIs
 

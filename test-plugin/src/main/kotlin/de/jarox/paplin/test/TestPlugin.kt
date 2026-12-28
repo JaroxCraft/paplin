@@ -11,6 +11,7 @@ class TestPlugin : PaplinPlugin() {
                 eventTests()
                 schedulerTests()
                 purpurTests()
+                chatTests()
             }
 
         // Runs with the first tick, when the server is ready
