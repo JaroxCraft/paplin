@@ -64,8 +64,8 @@ jobs:
             echo "prerelease=false"      >> $GITHUB_OUTPUT
           fi
 
-      - name: Check and build
-        run: ./gradlew check
+      - name: Check, build and test on Paper and Purpur
+        run: ./gradlew check serverTest
 
       - name: Generate documentation
         run: ./gradlew clean dokkaGenerateHtml --no-configuration-cache --rerun-tasks
@@ -87,22 +87,18 @@ jobs:
           REPSY_USER: ${{ secrets.REPSY_USER }}
           REPSY_PASSWORD: ${{ secrets.REPSY_PASSWORD }}
 
-      - name: Verify artifact on Repsy
+      - name: Verify artifacts on Repsy
+        env:
+          VERSION: ${{ steps.version.outputs.full }}
         run: |
-          VERSION="${{ steps.version.outputs.full }}"
-          URL="https://repo.repsy.io/mvn/jaroxcraft/paplin/de/jarox/paplin/${VERSION}/paplin-${VERSION}.pom"
-          echo "Polling: $URL"
-          for i in $(seq 1 12); do
-            STATUS=$(curl --silent --output /dev/null --write-out "%{http_code}" "$URL")
-            if [ "$STATUS" = "200" ]; then
-              echo "Artifact confirmed after ${i} attempt(s)."
-              exit 0
-            fi
-            echo "Attempt $i: HTTP $STATUS — waiting 5s"
-            sleep 5
+          for MODULE in $(grep -oP '^include\("\Kpaplin[^"]*' settings.gradle.kts); do
+            URL="https://repo.repsy.io/mvn/jaroxcraft/paplin/de/jarox/${MODULE}/${VERSION}/${MODULE}-${VERSION}.pom"
+            echo "Polling: $URL"
+            curl --silent --show-error --fail --output /dev/null --retry 12 --retry-delay 5 --retry-all-errors "$URL" || {
+              echo "::error::${MODULE} not found on Repsy after 60 seconds."
+              exit 1
+            }
           done
-          echo "::error::Artifact not found on Repsy after 60 seconds."
-          exit 1
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v3
@@ -112,11 +108,8 @@ jobs:
           generate_release_notes: true
           prerelease: ${{ steps.version.outputs.prerelease == 'true' }}
           body: |
-            **Artifact:** `de.jarox:paplin:${{ steps.version.outputs.full }}`
-            **Repository:** `https://repo.repsy.io/mvn/jaroxcraft/paplin`
-
             ```kotlin
-            // gradle/libs.versions.toml
-            paplin = "${{ steps.version.outputs.paplin }}"
-            minecraft = "${{ steps.version.outputs.minecraft }}"
+            implementation("de.jarox:paplin:${{ steps.version.outputs.full }}")
             ```
+
+            [Getting started](https://paplin.jarox.dev/getting-started/) shows the complete setup and the optional modules.
