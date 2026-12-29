@@ -126,7 +126,7 @@ During a beta, each of them only counts up `beta.1`, `beta.2` and so on.
 ## Release process
 
 1. Merge pull requests to `master`. release-please opens a pull request `chore: release …` with the next version and the changelog, and keeps it up to date.
-2. Merge that pull request. The `Release` workflow creates the tag `v2.0.1` and a draft release, runs all tests, publishes to Repsy and the API reference, then publishes the release.
+2. Open that pull request, click **Approve workflows to run** and merge it once the checks are green. GitHub asks for this click because a bot opened the pull request. The `Release` workflow creates the tag `v2.0.1` and a draft release, runs all tests, publishes to Repsy and the API reference, then publishes the release.
 3. Renovate updates the example project.
 
 Never push tags by hand. Tags have no Minecraft version, because release-please cannot read them otherwise. The title of the release names it.
