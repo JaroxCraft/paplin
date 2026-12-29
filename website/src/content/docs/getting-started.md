@@ -91,7 +91,7 @@ paper {
 }
 ```
 
-The [plugin-yml](https://github.com/eldoriarpg/plugin-yml) Gradle plugin turns this into the `paper-plugin.yml` in your JAR, so do not create that file yourself. Name and version come from your Gradle project.
+The [plugin-yml](https://docs.eldoria.de/plugin-yml) Gradle plugin turns this into the `paper-plugin.yml` in your JAR, so do not create that file yourself. Name and version come from your Gradle project.
 
 ### 4. Run it
 
