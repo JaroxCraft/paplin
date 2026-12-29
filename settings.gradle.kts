@@ -5,7 +5,7 @@ pluginManagement {
     }
 }
 
-rootProject.name = "paplin-parent"
+rootProject.name = "paplin"
 
 // Libraries: the project name is the artifact ID
 include("paplin")
