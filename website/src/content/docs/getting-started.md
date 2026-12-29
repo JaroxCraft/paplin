@@ -25,7 +25,10 @@ plugins {
     id("com.gradleup.shadow") version "9.6.1"
     id("io.papermc.paperweight.userdev") version "%PAPERWEIGHT%"
     id("xyz.jpenilla.run-paper") version "3.2.0"
+    id("de.eldoria.plugin-yml.paper") version "0.9.0"
 }
+
+version = "1.0.0"
 
 repositories {
     mavenCentral()
@@ -52,7 +55,7 @@ tasks.runServer {
 
 The part after the `+` is the Minecraft version Paplin was built with. The same file runs on Minecraft 26.1.2 to 26.4.1.
 
-For an older server, keep the Paplin version and put your Minecraft version into `paperDevBundle`, `minecraftVersion` and the `api-version` below.
+For an older server, keep the Paplin version and put your Minecraft version into `paperDevBundle`, `minecraftVersion` and `apiVersion` below.
 
 :::caution
 Paplin has to be inside your plugin JAR. Install the file from `./gradlew shadowJar`, which ends in `-all.jar`, not the one from `./gradlew jar`.
@@ -81,12 +84,14 @@ class MyPlugin : PaplinPlugin() {
 
 ### 3. Plugin description
 
-```yaml title="src/main/resources/paper-plugin.yml"
-name: MyPlugin
-version: "1.0.0"
-main: com.example.MyPlugin
-api-version: "%MINECRAFT%"
+```kotlin title="build.gradle.kts"
+paper {
+    main = "com.example.MyPlugin"
+    apiVersion = "%MINECRAFT%"
+}
 ```
+
+The [plugin-yml](https://docs.eldoria.de/plugin-yml) Gradle plugin turns this into the `paper-plugin.yml` in your JAR, so do not create that file yourself. Name and version come from your Gradle project.
 
 ### 4. Run it
 
