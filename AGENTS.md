@@ -90,7 +90,7 @@ Any code calling Paper NMS internals must be annotated `@OptIn(NMS::class)` at c
 |`test-plugin/`|not published, server tests|
 |`buildSrc/`|`paplin.kotlin` (every module), `paplin.paper` (compiles against Paper), `paplin.library` (published modules)|
 
-**Every module runs on Paper and Purpur, on every Minecraft version since 26.1.2.** One JAR for all of them: it compiles against the newest version, `olderMinecraftVersions` in `test-plugin/build.gradle.kts` lists the others that `serverTest` covers. Never use API that is missing in an older one. All of them compile against Paper, except `paplin-purpur`, which compiles against the Purpur API. Its functions check `isPurpur` first and never expose a Purpur type, because plugins compile against Paper.
+**Every module runs on Paper and Purpur, on every Minecraft version from 26.1.2 to the one in `libs.versions.toml`.** One JAR for all of them: it compiles against the newest version, `olderMinecraftVersions` in `test-plugin/build.gradle.kts` lists the others that `serverTest` covers. Never use API that is missing in an older one. All of them compile against Paper, except `paplin-purpur`, which compiles against the Purpur API. Its functions check `isPurpur` first and never expose a Purpur type, because plugins compile against Paper.
 
 A feature gets its own `paplin-<name>` module only if it needs a new dependency. Otherwise it is a package in `paplin/`.
 

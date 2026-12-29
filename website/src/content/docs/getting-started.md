@@ -50,7 +50,7 @@ tasks.runServer {
 }
 ```
 
-The part after the `+` is the Minecraft version Paplin was built with. The same file runs on Minecraft 26.1.2 and newer.
+The part after the `+` is the Minecraft version Paplin was built with. The same file runs on Minecraft 26.1.2 to 26.4.1.
 
 For an older server, keep the Paplin version and put your Minecraft version into `paperDevBundle`, `minecraftVersion` and the `api-version` below.
 
