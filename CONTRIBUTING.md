@@ -28,7 +28,8 @@ This adds a hook that runs `ktlintCheck` on staged `.kt` files before every comm
 ./gradlew ktlintFormat        # auto-format (run before committing)
 ./gradlew ktlintCheck         # check-only (what the hook runs)
 ./gradlew check               # formatting, compile and unit tests
-./gradlew serverTest          # tests on real Paper and Purpur servers (or paperTest, purpurTest)
+./gradlew serverTest          # tests on Paper and Purpur, on every supported Minecraft version
+./gradlew paperTest           # only the newest one, also purpurTest, paper26.2Test, ...
 ```
 
 ## Branches, commits and pull requests
@@ -71,7 +72,7 @@ This adds a hook that runs `ktlintCheck` on staged `.kt` files before every comm
 New API comes with a test, in one of two places:
 
 - `<module>/src/test` for logic that needs no server, written with [Kotest](https://kotest.io).
-- `test-plugin/` for everything that needs one. `./gradlew serverTest` starts a Paper and a Purpur server with this plugin, runs its tests on the main thread and stops them again. It accepts the [Minecraft EULA](https://aka.ms/MinecraftEULA) for these servers.
+- `test-plugin/` for everything that needs one. `./gradlew serverTest` starts Paper and Purpur servers with this plugin, one for each supported Minecraft version, runs its tests on the main thread and stops them again. It accepts the [Minecraft EULA](https://aka.ms/MinecraftEULA) for these servers.
 
 ## Website and guides
 

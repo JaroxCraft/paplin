@@ -3,7 +3,7 @@ title: Migrating from 1.x
 description: What changed in Paplin 2.0 and how to update your plugin.
 ---
 
-Paplin 2.0 needs Minecraft 26.4.1 and Kotlin 2.5. Update the versions, then go through this list. The compiler finds every place you have to change.
+Paplin 2.0 needs Minecraft 26.1.2 or newer and Kotlin 2.5. Update the versions, then go through this list. The compiler finds every place you have to change.
 
 ## Build
 

@@ -50,7 +50,9 @@ tasks.runServer {
 }
 ```
 
-The part after the `+` is the Minecraft version. Use the one that matches your server.
+The part after the `+` is the Minecraft version Paplin was built with. The same file runs on Minecraft 26.1.2 and newer.
+
+For an older server, keep the Paplin version and put your Minecraft version into `paperDevBundle`, `minecraftVersion` and the `api-version` below.
 
 :::caution
 Paplin has to be inside your plugin JAR. Install the file from `./gradlew shadowJar`, which ends in `-all.jar`, not the one from `./gradlew jar`.

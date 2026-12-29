@@ -18,6 +18,7 @@ class TestPlugin : PaplinPlugin() {
                 scoreboardTests()
                 countdownTests()
                 coroutineTests()
+                configTests()
             }
 
         // Runs with the first tick, when the server is ready

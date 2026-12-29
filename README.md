@@ -5,7 +5,7 @@
   <a href="https://github.com/JaroxCraft/paplin/actions/workflows/ci.yml?query=branch%3Amaster"><img src="https://img.shields.io/github/actions/workflow/status/JaroxCraft/paplin/ci.yml?branch=master&amp;label=build&amp;logo=githubactions&amp;style=plastic&amp;labelColor=171717&amp;logoColor=white" alt="Build status on master"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/JaroxCraft/paplin?style=plastic&amp;labelColor=171717&amp;color=1D9A4A" alt="MIT License"></a>
   <br>
-  <a href="https://papermc.io"><img src="https://img.shields.io/badge/Minecraft-26.4.1-1D9A4A?style=plastic&amp;labelColor=171717" alt="Minecraft 26.4.1"></a>
+  <a href="https://papermc.io"><img src="https://img.shields.io/badge/Minecraft-26.1.2%20to%2026.4.1-1D9A4A?style=plastic&amp;labelColor=171717" alt="Minecraft 26.1.2 to 26.4.1"></a>
   <a href="https://paplin.jarox.dev/guides/purpur/"><img src="https://img.shields.io/badge/Runs%20on-Paper%20%26%20Purpur-1D9A4A?style=plastic&amp;labelColor=171717" alt="Runs on Paper and Purpur"></a>
   <a href="https://kotlinlang.org"><img src="https://img.shields.io/badge/Kotlin-2.5-1D9A4A?logo=kotlin&amp;style=plastic&amp;labelColor=171717&amp;logoColor=white" alt="Kotlin 2.5"></a>
 </p>
@@ -64,7 +64,12 @@ dependencies {
 }
 ```
 
-The version consists of the Paplin and the Minecraft version, for example `1.2.1+26.2`.
+The part after the `+` is the Minecraft version Paplin was built with, for example `2.0.0-beta.1+26.4.1`. It also runs on older ones:
+
+| Paplin | Minecraft |
+| --- | --- |
+| 2.0 | 26.1.2 to 26.4.1 |
+| 1.2.1 | 26.2 |
 
 ## Modules
 
@@ -75,7 +80,7 @@ The version consists of the Paplin and the Minecraft version, for example `1.2.1
 | `paplin-config` | [YAML configs](https://paplin.jarox.dev/guides/config/) as data classes |
 | `paplin-purpur` | [Purpur features](https://paplin.jarox.dev/guides/purpur/) in plugins that still run on Paper |
 
-Every change is tested on a real Paper and a real Purpur server.
+Every change is tested on real Paper and Purpur servers, on every supported Minecraft version.
 
 ## Contributing
 
