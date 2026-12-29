@@ -15,42 +15,47 @@ repositories {
     }
 }
 
-val purpurServer = configurations.create("purpurServer")
+// Paplin compiles against the version in libs.versions.toml and also runs on these. Oldest first.
+val olderMinecraftVersions = listOf("26.1.2", "26.2", "26.3")
 
 dependencies {
     implementation(project(":paplin"))
     implementation(project(":paplin-purpur"))
     implementation(project(":paplin-coroutines"))
+    implementation(project(":paplin-config"))
     implementation(libs.commandapi.paper.shade)
     implementation(kotlin("test"))
-
-    // 26.4.1.build.2669-experimental -> version 26.4.1, build 2669
-    val (version, build) =
-        libs.versions.purpur
-            .get()
-            .substringBefore("-")
-            .split(".build.")
-    purpurServer("org.purpurmc:purpur-server:$version:$build@jar")
 }
 
 tasks.processResources {
-    val properties = mapOf("version" to version, "minecraft" to libs.versions.minecraft.get())
+    val properties = mapOf("version" to version, "minecraft" to olderMinecraftVersions.first())
     inputs.properties(properties)
     filesMatching("paper-plugin.yml") { expand(properties) }
 }
 
+// Gradle runs these tasks in parallel, and every server needs its own memory
+abstract class TestServers : BuildService<BuildServiceParameters.None>
+
+val testServers =
+    gradle.sharedServices.registerIfAbsent("testServers", TestServers::class) {
+        maxParallelUsages = 2
+    }
+
 fun registerServerTest(
     name: String,
     serverName: String,
+    minecraft: String,
     configure: RunServer.() -> Unit = {},
 ) = tasks.register<RunServer>(name) {
     group = "verification"
-    description = "Starts a $serverName server that runs the tests in this module and stops again."
+    description = "Starts a $serverName $minecraft server that runs the tests in this module and stops again."
 
+    val label = "$serverName $minecraft"
     val serverDirectory = layout.buildDirectory.dir(name)
     val report = serverDirectory.map { it.file("paplin-tests.txt") }
 
-    minecraftVersion(libs.versions.minecraft.get())
+    usesService(testServers)
+    minecraftVersion(minecraft)
     configure()
     pluginJars(tasks.shadowJar.flatMap { it.archiveFile })
     runDirectory = serverDirectory
@@ -75,22 +80,42 @@ fun registerServerTest(
 
     doLast {
         val file = report.get().asFile
-        if (!file.exists()) throw GradleException("The $serverName server stopped without a test report")
+        if (!file.exists()) throw GradleException("The $label server stopped without a test report")
         val lines = file.readLines()
-        lines.forEach { println("$serverName $it") }
-        if (lines.isEmpty() || lines.any { it.startsWith("FAILED") }) throw GradleException("Tests on $serverName failed")
+        lines.forEach { println("$label $it") }
+        if (lines.isEmpty() || lines.any { it.startsWith("FAILED") }) throw GradleException("Tests on $label failed")
     }
 }
 
-val paperTest = registerServerTest("paperTest", "Paper")
+fun registerPurpurTest(
+    name: String,
+    minecraft: String,
+    build: String,
+): TaskProvider<RunServer> {
+    val server = configurations.create("${name}Server")
+    dependencies.add(server.name, "org.purpurmc:purpur-server:$minecraft:$build@jar")
+    return registerServerTest(name, "Purpur", minecraft) {
+        serverJar(layout.file(server.elements.map { it.single().asFile }))
+    }
+}
 
-val purpurTest =
-    registerServerTest("purpurTest", "Purpur") {
-        serverJar(layout.file(purpurServer.elements.map { it.single().asFile }))
+val paperTest = registerServerTest("paperTest", "Paper", libs.versions.minecraft.get())
+
+// 26.4.1.build.2669-experimental -> version 26.4.1, build 2669
+val (purpurMinecraft, purpurBuild) =
+    libs.versions.purpur
+        .get()
+        .substringBefore("-")
+        .split(".build.")
+val purpurTest = registerPurpurTest("purpurTest", purpurMinecraft, purpurBuild)
+
+val olderTests =
+    olderMinecraftVersions.flatMap {
+        listOf(registerServerTest("paper${it}Test", "Paper", it), registerPurpurTest("purpur${it}Test", it, "latest"))
     }
 
 tasks.register("serverTest") {
     group = "verification"
-    description = "Runs the tests in this module on Paper and Purpur."
-    dependsOn(paperTest, purpurTest)
+    description = "Runs the tests in this module on Paper and Purpur, on every supported Minecraft version."
+    dependsOn(paperTest, purpurTest, olderTests)
 }

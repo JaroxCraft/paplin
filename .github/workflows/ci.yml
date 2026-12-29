@@ -46,7 +46,7 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v6
 
-      - name: Run the tests on Paper and Purpur
+      - name: Run the tests on Paper and Purpur, on every supported Minecraft version
         run: ./gradlew serverTest
 
   website:
