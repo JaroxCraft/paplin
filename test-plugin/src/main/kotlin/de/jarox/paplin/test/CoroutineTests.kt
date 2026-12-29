@@ -14,6 +14,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import org.bukkit.Bukkit
 import org.bukkit.event.HandlerList
 import org.bukkit.event.server.PluginDisableEvent
+import java.util.Collections
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
@@ -22,7 +23,7 @@ import kotlin.time.Duration.Companion.milliseconds
 
 fun ServerTests.coroutineTests() {
     test("coroutines: launch starts right away and returns to the main thread") {
-        val threads = mutableListOf<Boolean>()
+        val threads = Collections.synchronizedList(mutableListOf<Boolean>())
         plugin.launch {
             threads += Bukkit.isPrimaryThread()
             withContext(Dispatchers.IO) {
@@ -32,7 +33,8 @@ fun ServerTests.coroutineTests() {
             delay(50.milliseconds)
             threads += Bukkit.isPrimaryThread()
         }
-        assertEquals(listOf(true), threads)
+        // The other thread can already be done here, so only the first entry is certain
+        assertTrue(threads.first())
         wait(20)
         assertEquals(listOf(true, false, true, true), threads)
     }
