@@ -1,45 +1,31 @@
+# Checks the names of pull requests and branches. CONTRIBUTING.md explains the rules.
 name: Conventions
 
-# Separate from ci.yml, so editing a title does not build everything again.
 on:
   pull_request:
     types: [opened, synchronize, reopened, edited]
-  # release.yml starts it for the release pull request
-  workflow_dispatch:
-    inputs:
-      title:
-        description: Title of the pull request
-        required: true
-
-concurrency:
-  group: conventions-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
 
 permissions: {}
 
 jobs:
   conventions:
-    name: conventions
     runs-on: ubuntu-latest
     env:
-      TITLE: ${{ inputs.title || github.event.pull_request.title }}
-      BRANCH: ${{ github.head_ref || github.ref_name }}
+      TITLE: ${{ github.event.pull_request.title }}
+      BRANCH: ${{ github.head_ref }}
+      TYPES: feat|fix|perf|revert|docs|refactor|test|build|ci|chore|style
     steps:
-      - name: Check the title and the branch name
+      - name: Check the title
         run: |
-          TYPES='feat|fix|perf|revert|docs|refactor|test|build|ci|chore|style'
-          FAILED=0
-
-          # The squash commit takes the title of the pull request.
-          if ! printf '%s' "$TITLE" | grep -Eq "^($TYPES)(\([a-z0-9-]+\))?!?: [^A-Z ].*[^. ]$"; then
-            echo "::error::Title \"$TITLE\" must look like \"feat(chat): add title helpers\" (see CONTRIBUTING.md)"
-            FAILED=1
+          if ! echo "$TITLE" | grep -Eq "^($TYPES)(\([a-z0-9-]+\))?!?: [^A-Z ].*[^. ]$"; then
+            echo "::error::The title must look like this: feat(chat): add title helpers"
+            exit 1
           fi
 
-          # Renovate and release-please name their own branches.
-          if ! printf '%s' "$BRANCH" | grep -Eq "^(($TYPES)/[a-z0-9]+([.-][a-z0-9]+)*|renovate/.+|release-please--.+)$"; then
-            echo "::error::Branch \"$BRANCH\" must look like \"feat/title-helpers\" (see CONTRIBUTING.md)"
-            FAILED=1
+      # The bots Renovate and release-please choose their own branch names
+      - name: Check the branch name
+        run: |
+          if ! echo "$BRANCH" | grep -Eq "^(($TYPES)/[a-z0-9]+([.-][a-z0-9]+)*|renovate/.+|release-please--.+)$"; then
+            echo "::error::The branch name must look like this: feat/title-helpers"
+            exit 1
           fi
-
-          exit "$FAILED"

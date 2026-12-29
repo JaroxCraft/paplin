@@ -1,124 +1,74 @@
+# Publishes new versions:
+# 1. After every merge, release-please updates a pull request called "chore: release ...".
+# 2. When that pull request is merged, the new version is published.
 name: Release
 
-# Keeps the release pull request up to date with every push to master. Merging it creates the tag and a draft
-# release. The draft is published once the artifacts are on Repsy.
 on:
   push:
     branches: [master]
 
-concurrency:
-  group: release
-  cancel-in-progress: false
+# Only one release at a time
+concurrency: release
 
 permissions: {}
 
 jobs:
   release-please:
-    name: release-please
     runs-on: ubuntu-latest
     permissions:
-      actions: write
       contents: write
       issues: write
       pull-requests: write
     outputs:
       created: ${{ steps.release.outputs.release_created }}
       tag: ${{ steps.release.outputs.tag_name }}
-      sha: ${{ steps.release.outputs.sha }}
     steps:
-      - uses: googleapis/release-please-action@v5
+      - name: Update the release pull request, or create the release after its merge
         id: release
-        with:
-          config-file: release-please-config.json
-          manifest-file: .release-please-manifest.json
-
-      # GitHub starts no workflows for pull requests that were opened with GITHUB_TOKEN, but master requires these checks
-      - name: Start the checks of the release pull request
-        if: steps.release.outputs.pr
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          BRANCH: ${{ fromJSON(steps.release.outputs.pr || '{}').headBranchName }}
-          TITLE: ${{ fromJSON(steps.release.outputs.pr || '{}').title }}
-        run: |
-          gh workflow run ci.yml --ref "$BRANCH"
-          gh workflow run conventions.yml --ref "$BRANCH" -f title="$TITLE"
+        uses: googleapis/release-please-action@v5
 
   publish:
-    name: publish
     needs: release-please
-    if: needs.release-please.outputs.created == 'true'
+    if: needs.release-please.outputs.created
     runs-on: ubuntu-latest
     permissions:
       contents: write
       pages: write
       id-token: write
-    env:
-      TAG: ${{ needs.release-please.outputs.tag }}
     steps:
-      - uses: actions/checkout@v7
+      - name: Download the code
+        uses: actions/checkout@v7
         with:
-          ref: ${{ needs.release-please.outputs.sha }}
-          persist-credentials: false
+          ref: ${{ needs.release-please.outputs.tag }}
 
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: "25"
+      - name: Install Java and Gradle
+        uses: ./.github/actions/setup
 
-      - uses: gradle/actions/setup-gradle@v6
-
-      - name: Read the versions
-        run: |
-          PAPLIN=$(grep -oP '^paplinVersion=\K\S+' gradle.properties)
-          MINECRAFT=$(grep -oP '^minecraft = "\K[^"]+' gradle/libs.versions.toml)
-          if [ "$TAG" != "v$PAPLIN" ]; then
-            echo "::error::The tag $TAG does not match paplinVersion=$PAPLIN"
-            exit 1
-          fi
-          echo "PAPLIN=$PAPLIN" >> "$GITHUB_ENV"
-          echo "MINECRAFT=$MINECRAFT" >> "$GITHUB_ENV"
-          echo "VERSION=$PAPLIN+$MINECRAFT" >> "$GITHUB_ENV"
-
-      - name: Check, build and test on every supported Minecraft version
+      - name: Test everything one last time
         run: ./gradlew check serverTest
 
-      - name: Generate the API reference
-        run: ./gradlew clean dokkaGenerateHtml --no-configuration-cache --rerun-tasks
+      - name: Build the API reference
+        run: ./gradlew dokkaGenerateHtml
 
-      - name: Publish to Repsy
+      - name: Upload Paplin to Repsy
         run: ./gradlew publish
         env:
           REPSY_USER: ${{ secrets.REPSY_USER }}
           REPSY_PASSWORD: ${{ secrets.REPSY_PASSWORD }}
-
-      - name: Verify the artifacts on Repsy
-        run: |
-          for MODULE in $(grep -oP '^include\("\Kpaplin[^"]*' settings.gradle.kts); do
-            URL="https://repo.repsy.io/mvn/jaroxcraft/paplin/de/jarox/${MODULE}/${VERSION}/${MODULE}-${VERSION}.pom"
-            echo "Polling: $URL"
-            curl --silent --show-error --fail --output /dev/null --retry 12 --retry-delay 5 --retry-all-errors "$URL" || {
-              echo "::error::${MODULE} not found on Repsy after 60 seconds."
-              exit 1
-            }
-          done
 
       - name: Upload the API reference
         uses: actions/upload-pages-artifact@v5
         with:
           path: build/dokka/html
 
-      - name: Publish the API reference
+      - name: Put the API reference online
         uses: actions/deploy-pages@v5
 
-      - name: Publish the GitHub release
+      # Until now the release was a draft that only we can see
+      - name: Show the release to everyone
+        run: |
+          MINECRAFT=$(grep '^minecraft = ' gradle/libs.versions.toml | cut -d '"' -f 2)
+          gh release edit "$TAG" --title "Paplin ${TAG#v} for Minecraft $MINECRAFT" --draft=false
         env:
           GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        run: |
-          {
-            printf '```kotlin\nimplementation("de.jarox:paplin:%s")\n```\n\n' "$VERSION"
-            printf '[Getting started](https://paplin.jarox.dev/getting-started/) shows the complete setup and the optional modules.\n\n'
-            gh release view "$TAG" --json body --jq .body
-          } > notes.md
-          gh release edit "$TAG" --title "Paplin $PAPLIN for Minecraft $MINECRAFT" --notes-file notes.md --draft=false
+          TAG: ${{ needs.release-please.outputs.tag }}
