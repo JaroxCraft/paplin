@@ -1,95 +1,98 @@
 name: Release
 
+# Keeps the release pull request up to date with every push to master. Merging it creates the tag and a draft
+# release. The draft is published once the artifacts are on Repsy.
 on:
   push:
-    tags:
-      - 'v*'
+    branches: [master]
 
-permissions:
-  contents: write
-  pages: write
-  id-token: write
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions: {}
 
 jobs:
-  release:
+  release-please:
+    name: release-please
     runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      contents: write
+      issues: write
+      pull-requests: write
+    outputs:
+      created: ${{ steps.release.outputs.release_created }}
+      tag: ${{ steps.release.outputs.tag_name }}
+      sha: ${{ steps.release.outputs.sha }}
+    steps:
+      - uses: googleapis/release-please-action@v5
+        id: release
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+      # GitHub starts no workflows for pull requests that were opened with GITHUB_TOKEN, but master requires these checks
+      - name: Start the checks of the release pull request
+        if: steps.release.outputs.pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          BRANCH: ${{ fromJSON(steps.release.outputs.pr || '{}').headBranchName }}
+          TITLE: ${{ fromJSON(steps.release.outputs.pr || '{}').title }}
+        run: |
+          gh workflow run ci.yml --ref "$BRANCH"
+          gh workflow run conventions.yml --ref "$BRANCH" -f title="$TITLE"
+
+  publish:
+    name: publish
+    needs: release-please
+    if: needs.release-please.outputs.created == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    env:
+      TAG: ${{ needs.release-please.outputs.tag }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.release-please.outputs.sha }}
+          persist-credentials: false
 
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: '25'
+          java-version: "25"
 
       - uses: gradle/actions/setup-gradle@v6
 
-      - name: Validate tag matches gradle.properties
-        id: version
+      - name: Read the versions
         run: |
-          TAG="${GITHUB_REF_NAME}"
-          VERSION="${TAG#v}"
-          PAPLIN_VER="${VERSION%%+*}"
-          MC_VER="${VERSION##*+}"
-
-          if ! echo "$PAPLIN_VER" | grep -qP '^\d+\.\d+\.\d+(-[\w.]+)?$'; then
-            echo "::error::Invalid paplin version format: $PAPLIN_VER. Expected semver (e.g. 1.0.0 or 1.0.0-beta.1)"
+          PAPLIN=$(grep -oP '^paplinVersion=\K\S+' gradle.properties)
+          MINECRAFT=$(grep -oP '^minecraft = "\K[^"]+' gradle/libs.versions.toml)
+          if [ "$TAG" != "v$PAPLIN" ]; then
+            echo "::error::The tag $TAG does not match paplinVersion=$PAPLIN"
             exit 1
           fi
-          if ! echo "$MC_VER" | grep -qP '^\d+\.\d+(\.\d+)?$'; then
-            echo "::error::Invalid minecraft version format: $MC_VER. Expected major.minor or major.minor.patch (e.g. 26.2 or 26.1.2)"
-            exit 1
-          fi
+          echo "PAPLIN=$PAPLIN" >> "$GITHUB_ENV"
+          echo "MINECRAFT=$MINECRAFT" >> "$GITHUB_ENV"
+          echo "VERSION=$PAPLIN+$MINECRAFT" >> "$GITHUB_ENV"
 
-          PROPS_PAPLIN=$(grep '^paplinVersion=' gradle.properties | cut -d= -f2)
-          PROPS_MC=$(grep '^minecraft = ' gradle/libs.versions.toml | sed 's/.*"\([^"]*\)".*/\1/')
-
-          echo "Tag:        v${PAPLIN_VER}+${MC_VER}"
-          echo "Properties: ${PROPS_PAPLIN}+${PROPS_MC}"
-
-          if [ "$PAPLIN_VER" != "$PROPS_PAPLIN" ] || [ "$MC_VER" != "$PROPS_MC" ]; then
-            echo "::error::Tag version does not match project versions."
-            echo "  Tag says:      ${PAPLIN_VER}+${MC_VER}"
-            echo "  gradle.props:  ${PROPS_PAPLIN}"
-            echo "  versions.toml: ${PROPS_MC}"
-            echo "Bump versions first, then re-tag."
-            exit 1
-          fi
-
-          echo "full=${VERSION}"         >> $GITHUB_OUTPUT
-          echo "paplin=${PAPLIN_VER}"    >> $GITHUB_OUTPUT
-          echo "minecraft=${MC_VER}"     >> $GITHUB_OUTPUT
-          if echo "$PAPLIN_VER" | grep -q -- '-'; then
-            echo "prerelease=true"       >> $GITHUB_OUTPUT
-          else
-            echo "prerelease=false"      >> $GITHUB_OUTPUT
-          fi
-
-      - name: Check, build and test on Paper and Purpur
+      - name: Check, build and test on every supported Minecraft version
         run: ./gradlew check serverTest
 
-      - name: Generate documentation
+      - name: Generate the API reference
         run: ./gradlew clean dokkaGenerateHtml --no-configuration-cache --rerun-tasks
 
-      - name: Verify docs exist
-        run: ls -la build/dokka/html/
-
-      - name: Upload pages artifact
-        uses: actions/upload-pages-artifact@v5
-        with:
-          path: build/dokka/html
-
-      - name: Deploy to GitHub Pages
-        uses: actions/deploy-pages@v5
-
-      - name: Publish
+      - name: Publish to Repsy
         run: ./gradlew publish
         env:
           REPSY_USER: ${{ secrets.REPSY_USER }}
           REPSY_PASSWORD: ${{ secrets.REPSY_PASSWORD }}
 
-      - name: Verify artifacts on Repsy
-        env:
-          VERSION: ${{ steps.version.outputs.full }}
+      - name: Verify the artifacts on Repsy
         run: |
           for MODULE in $(grep -oP '^include\("\Kpaplin[^"]*' settings.gradle.kts); do
             URL="https://repo.repsy.io/mvn/jaroxcraft/paplin/de/jarox/${MODULE}/${VERSION}/${MODULE}-${VERSION}.pom"
@@ -100,16 +103,22 @@ jobs:
             }
           done
 
-      - name: Create GitHub Release
-        uses: softprops/action-gh-release@v3
+      - name: Upload the API reference
+        uses: actions/upload-pages-artifact@v5
         with:
-          name: "Paplin ${{ steps.version.outputs.paplin }} for Minecraft ${{ steps.version.outputs.minecraft }}"
-          tag_name: ${{ github.ref_name }}
-          generate_release_notes: true
-          prerelease: ${{ steps.version.outputs.prerelease == 'true' }}
-          body: |
-            ```kotlin
-            implementation("de.jarox:paplin:${{ steps.version.outputs.full }}")
-            ```
+          path: build/dokka/html
 
-            [Getting started](https://paplin.jarox.dev/getting-started/) shows the complete setup and the optional modules.
+      - name: Publish the API reference
+        uses: actions/deploy-pages@v5
+
+      - name: Publish the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          {
+            printf '```kotlin\nimplementation("de.jarox:paplin:%s")\n```\n\n' "$VERSION"
+            printf '[Getting started](https://paplin.jarox.dev/getting-started/) shows the complete setup and the optional modules.\n\n'
+            gh release view "$TAG" --json body --jq .body
+          } > notes.md
+          gh release edit "$TAG" --title "Paplin $PAPLIN for Minecraft $MINECRAFT" --notes-file notes.md --draft=false

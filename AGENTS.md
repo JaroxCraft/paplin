@@ -35,36 +35,26 @@ Enforced by `.github/workflows/conventions.yml`, details in `CONTRIBUTING.md`.
 
 ## Releases
 
-Tag-driven. Push a `v*` tag → `release.yml` validates tag matches versions in `gradle.properties` and `gradle/libs.versions.toml`, publishes, polls Repsy for 60s, creates GitHub Release.
+[release-please](https://github.com/googleapis/release-please) keeps a pull request `chore: release …` open. Merging it runs `release.yml`: tag `v2.0.1`, draft release, tests, Repsy, API reference, then the release is published.
 
-**Never hardcode credentials.** They come from `REPSY_USER` / `REPSY_PASSWORD` env vars.
-
-**The `+` character is NOT valid in GitHub Actions tag filter patterns.** Use `v*` and validate format in the script.
+- **Never push tags and never change `paplinVersion`, `CHANGELOG.md` or `.release-please-manifest.json` by hand.**
+- **Tags have no `+<minecraft>`**, release-please misreads them otherwise. Maven versions do.
+- **Never hardcode credentials.** They come from `REPSY_USER` / `REPSY_PASSWORD` env vars.
+- `prerelease` in `release-please-config.json` stays `true` while CommandAPI is a snapshot.
 
 ## Versioning
 
-Versions are split across two files:
+`paplinVersion` in `gradle.properties` is new in every release. `minecraft` in `gradle/libs.versions.toml` is the version Paplin compiles against, not the only one it runs on.
 
-```properties
-# gradle.properties
-paplinVersion=1.0.0
-```
-
-```toml
-# gradle/libs.versions.toml
-[versions]
-minecraft = "26.4.1"
-```
-
-| Situation | paplinVersion | minecraftVersion |
+|Change|Title|Next version after `2.0.1+26.4.1`|
 |---|---|---|
-| MC update, no API change | unchanged | bump in `libs.versions.toml` |
-| New DSL feature | MINOR | maybe |
-| Breaking API change | MAJOR | maybe |
-| Bug fix | PATCH | unchanged |
-| Tooling only | unchanged | unchanged (no release) |
+|Bug fix|`fix: …`|`2.0.2+26.4.1`|
+|New API|`feat: …`|`2.1.0+26.4.1`|
+|New Minecraft version|`feat: support Minecraft 26.5`|`2.1.0+26.5`|
+|Breaking API change|`feat!: …`|`3.0.0+26.4.1`|
+|Tooling, docs, tests|`ci`, `docs`, `test`, …|no release|
 
-Pre-release tags (e.g. `v1.0.0-beta.1+26.1.2`) create GitHub Releases marked as pre-release.
+The steps for a new Minecraft version are in `CONTRIBUTING.md`.
 
 ## Tests
 

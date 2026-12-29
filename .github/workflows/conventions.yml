@@ -4,9 +4,15 @@ name: Conventions
 on:
   pull_request:
     types: [opened, synchronize, reopened, edited]
+  # release.yml starts it for the release pull request
+  workflow_dispatch:
+    inputs:
+      title:
+        description: Title of the pull request
+        required: true
 
 concurrency:
-  group: conventions-${{ github.event.pull_request.number }}
+  group: conventions-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 permissions: {}
@@ -16,8 +22,8 @@ jobs:
     name: conventions
     runs-on: ubuntu-latest
     env:
-      TITLE: ${{ github.event.pull_request.title }}
-      BRANCH: ${{ github.head_ref }}
+      TITLE: ${{ inputs.title || github.event.pull_request.title }}
+      BRANCH: ${{ github.head_ref || github.ref_name }}
     steps:
       - name: Check the title and the branch name
         run: |
@@ -30,8 +36,8 @@ jobs:
             FAILED=1
           fi
 
-          # Renovate names its own branches.
-          if ! printf '%s' "$BRANCH" | grep -Eq "^(($TYPES)/[a-z0-9]+([.-][a-z0-9]+)*|renovate/.+)$"; then
+          # Renovate and release-please name their own branches.
+          if ! printf '%s' "$BRANCH" | grep -Eq "^(($TYPES)/[a-z0-9]+([.-][a-z0-9]+)*|renovate/.+|release-please--.+)$"; then
             echo "::error::Branch \"$BRANCH\" must look like \"feat/title-helpers\" (see CONTRIBUTING.md)"
             FAILED=1
           fi

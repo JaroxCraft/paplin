@@ -36,7 +36,7 @@ This adds a hook that runs `ktlintCheck` on staged `.kt` files before every comm
 
 `master` only changes through pull requests, merged with squash. The `conventions` check enforces the names below.
 
-**Commits and pull request titles** follow [Conventional Commits](https://www.conventionalcommits.org). The squash commit takes the title of the pull request, and the release notes list these titles, so describe the change for someone using the library:
+**Commits and pull request titles** follow [Conventional Commits](https://www.conventionalcommits.org). The squash commit takes the title of the pull request, and release-please takes the next version and the changelog from these titles, so describe the change for someone using the library:
 
 ```text
 <type>(<scope>): <what changes, in English, lower case, no period>
@@ -50,20 +50,20 @@ This adds a hook that runs `ktlintCheck` on staged `.kt` files before every comm
 
 | Type | For | Example branch | Example title |
 |---|---|---|---|
-| `feat` | New API | `feat/title-helpers` | `feat(chat): add title helpers` |
+| `feat` | New API, new Minecraft versions | `feat/title-helpers` | `feat(chat): add title helpers` |
 | `fix` | Bug fixes | `fix/listener-leak` | `fix(event): unregister listeners on disable` |
 | `perf` | Faster, same behavior | `perf/component-builder` | `perf(chat): allocate fewer components` |
 | `refactor` | Restructured, same behavior | `refactor/scheduler` | `refactor(scheduler): share the task builder` |
 | `docs` | Documentation, website, README | `docs/command-guide` | `docs: explain subcommands` |
 | `test` | Only tests | `test/item-dsl` | `test(item): cover enchantments` |
-| `build` | Gradle, Minecraft and other versions | `build/minecraft-26.3` | `build: update to Minecraft 26.3` |
+| `build` | Gradle and build tools | `build/gradle-10` | `build: update to Gradle 10` |
 | `ci` | GitHub Actions | `ci/cache-gradle` | `ci: cache Gradle` |
-| `chore` | Releases and the rest | `chore/release-1.3.0` | `chore: release 1.3.0+26.3` |
+| `chore` | The rest | `chore/issue-forms` | `chore: shorten the issue forms` |
 
 `revert` and `style` are allowed too.
 
 - The scope is optional and names the package or module in lower case, e.g. `chat`, `event`, `scheduler`.
-- A `!` after the type or scope (`feat(event)!: …`) marks a breaking change and needs a MAJOR version.
+- A `!` after the type or scope (`feat(event)!: …`) marks a breaking change.
 - One concern per pull request. Fill in the template: what changes, how you verified it, what could break.
 - Code, comments, commits and documentation are in English.
 
@@ -108,72 +108,40 @@ To try your changes in a real plugin:
 
 Every module is published with the same version: `de.jarox:<module>:{paplinVersion}+{minecraftVersion}`
 
-Versions are split across two files:
+- `paplinVersion` in `gradle.properties` follows [SemVer](https://semver.org) and is new in every release. [release-please](https://github.com/googleapis/release-please) sets it, never change it by hand.
+- `minecraft` in `gradle/libs.versions.toml` is the version Paplin compiles against. The same JAR runs on older ones too, down to the first entry of `olderMinecraftVersions` in `test-plugin/build.gradle.kts`.
 
-```properties
-# gradle.properties
-paplinVersion=1.0.0
-```
+The titles of the merged pull requests decide the next version:
 
-```toml
-# gradle/libs.versions.toml
-[versions]
-minecraft = "26.4.1"
-```
+| Title | Next version after `2.0.1+26.4.1` |
+|---|---|
+| `fix: …`, `perf: …` | `2.0.2+26.4.1` |
+| `feat: …` | `2.1.0+26.4.1` |
+| `feat: support Minecraft 26.5` | `2.1.0+26.5` |
+| `feat!: …` | `3.0.0+26.4.1` |
+| Everything else, or only `website/` and `test-plugin/` | No release |
 
-| Situation | `paplinVersion` | `minecraftVersion` |
-|---|---|---|
-| MC update, no API change | unchanged | bump in `libs.versions.toml` |
-| New DSL feature | MINOR bump | maybe |
-| Breaking API change | MAJOR bump | maybe |
-| Bug fix only | PATCH bump | unchanged |
-| Tooling/CI only | unchanged | unchanged — no release |
+During a beta, each of them only counts up `beta.1`, `beta.2` and so on.
 
 ## Release process
 
-> Releases are tag-driven. The CI release workflow triggers on `v*` tags and handles publishing, verification, and GitHub Release creation automatically.
+1. Merge pull requests to `master`. release-please opens a pull request `chore: release …` with the next version and the changelog, and keeps it up to date.
+2. Merge that pull request. The `Release` workflow creates the tag `v2.0.1` and a draft release, runs all tests, publishes to Repsy and the API reference, then publishes the release.
+3. Renovate updates the example project.
 
-**Step-by-step:**
+Never push tags by hand. Tags have no Minecraft version, because release-please cannot read them otherwise. The title of the release names it.
 
-1. Merge all intended changes to `master`. CI must be green.
+**Beta:** `prerelease` in `release-please-config.json` is `true` as long as a dependency such as CommandAPI is not final. Set it to `false` in the pull request that updates the dependency (`feat: …` or `fix: …`), then the next release is stable.
 
-2. Decide what changed (see table above) and bump the relevant version(s):
-   ```properties
-   # gradle.properties
-   paplinVersion=1.1.0
-   ```
-   ```toml
-   # gradle/libs.versions.toml
-   [versions]
-   minecraft = "26.1.2"
-   ```
+## Supporting a new Minecraft version
 
-3. Open a pull request from `chore/release-1.1.0` titled `chore: release 1.1.0+26.1.2` and merge it.
+1. In `gradle/libs.versions.toml`, update `minecraft`, `paper` and `purpur`, and `commandapi` if the current one does not support the new version.
+2. Add the previous version to `olderMinecraftVersions` in `test-plugin/build.gradle.kts`.
+3. Run `./gradlew check serverTest` and fix what broke, without API that is missing in older versions.
+4. Update the supported versions in the README and in `website/src/content/docs/getting-started.md`.
+5. Open the pull request as `feat: support Minecraft 26.5` and merge the release pull request soon after, because the website shows the new version right away.
 
-4. Tag the merged commit. The tag must exactly match the versions in the project files:
-   ```bash
-   git switch master && git pull
-   git tag v1.1.0+26.1.2
-   git push origin v1.1.0+26.1.2
-   ```
-   The release workflow validates this before doing anything. If tag ≠ project files, the workflow fails immediately with a clear error — nothing is published.
-
-5. Watch the Actions tab. The workflow:
-   - Validates tag vs `gradle.properties` and `gradle/libs.versions.toml`
-   - Runs `./gradlew check`
-   - Publishes to Repsy
-   - Polls until the artifact appears (up to 60 seconds)
-   - Creates the GitHub Release with auto-generated notes
-
-6. Update the example project: bump `paplin` and (if applicable) `minecraft` in `gradle/libs.versions.toml`.
-
-## Bumping the Minecraft version
-
-1. Update `minecraft` in `gradle/libs.versions.toml`
-2. Update `paperweight-userdev` in `gradle/libs.versions.toml` if a new plugin version is available
-3. Fix any compilation errors from API changes
-4. Run `./gradlew ktlintFormat && ./gradlew check`
-5. Follow the normal release process above
+If an old version cannot be supported any longer, remove it from the list in a `feat` pull request that says so. If it needs a fix later, create a branch such as `2.1.x` from its last tag, cherry-pick the fix, and let `release.yml` run for that branch with it as `target-branch`.
 
 ## `@NMS` policy
 
@@ -181,14 +149,5 @@ Any code that calls Paper NMS internals must be annotated `@OptIn(NMS::class)` a
 
 ## If a release goes wrong
 
-If the workflow publishes a broken artifact:
-
-1. Yank the release on GitHub (mark it as a pre-release or delete it)
-2. Contact Repsy support if the artifact needs removal from the registry
-3. Fix the issue on `master`
-4. Delete the bad tag locally and remotely:
-   ```bash
-   git tag -d v1.1.0+26.1.2
-   git push origin :refs/tags/v1.1.0+26.1.2
-   ```
-5. Re-tag after the fix is pushed
+- **The workflow fails before Repsy:** nothing is public, the release is still a draft. Rerun the failed job. If the code is the problem, merge a `fix: …` and release the next version.
+- **The published version is broken:** merge a `fix: …` and release the next version. Mention the problem in the notes of the broken release. Never publish the same version twice.
