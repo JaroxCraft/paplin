@@ -2,7 +2,7 @@
 
 <p align="center">
   <a href="https://github.com/JaroxCraft/paplin/releases/latest"><img src="https://img.shields.io/github/v/release/JaroxCraft/paplin?label=release&amp;logo=github&amp;style=plastic&amp;labelColor=171717&amp;logoColor=white&amp;color=1D9A4A" alt="Latest release"></a>
-  <a href="https://github.com/JaroxCraft/paplin/actions/workflows/ci.yml?query=branch%3Amaster"><img src="https://img.shields.io/github/actions/workflow/status/JaroxCraft/paplin/ci.yml?branch=master&amp;label=build&amp;logo=githubactions&amp;style=plastic&amp;labelColor=171717&amp;logoColor=white" alt="Build status on master"></a>
+  <a href="https://github.com/JaroxCraft/paplin/actions/workflows/ci.yml?query=branch%3Amain"><img src="https://img.shields.io/github/actions/workflow/status/JaroxCraft/paplin/ci.yml?branch=main&amp;label=build&amp;logo=githubactions&amp;style=plastic&amp;labelColor=171717&amp;logoColor=white" alt="Build status on main"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/JaroxCraft/paplin?style=plastic&amp;labelColor=171717&amp;color=1D9A4A" alt="MIT License"></a>
   <br>
   <a href="https://papermc.io"><img src="https://img.shields.io/badge/Minecraft-26.1.2%20to%2026.4.1-1D9A4A?style=plastic&amp;labelColor=171717" alt="Minecraft 26.1.2 to 26.4.1"></a>

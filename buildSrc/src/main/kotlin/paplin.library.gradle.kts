@@ -66,7 +66,7 @@ publishing {
                 licenses {
                     license {
                         name = "MIT License"
-                        url = "$ghRepoUrl/blob/master/LICENSE"
+                        url = "$ghRepoUrl/blob/main/LICENSE"
                     }
                 }
                 issueManagement {

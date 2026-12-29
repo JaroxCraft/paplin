@@ -14,7 +14,7 @@ export default defineConfig({
       logo: { src: "./public/favicon.svg", alt: "" },
       favicon: "/favicon.svg",
       social: [{ icon: "github", label: "GitHub", href: repo }],
-      editLink: { baseUrl: `${repo}/edit/master/website/` },
+      editLink: { baseUrl: `${repo}/edit/main/website/` },
       head: [
         {
           tag: "meta",
@@ -59,7 +59,7 @@ export default defineConfig({
           items: [
             { label: "API reference", link: "/api/" },
             { label: "Releases", link: `${repo}/releases` },
-            { label: "Contributing", link: `${repo}/blob/master/CONTRIBUTING.md` },
+            { label: "Contributing", link: `${repo}/blob/main/CONTRIBUTING.md` },
           ],
         },
       ],

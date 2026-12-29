@@ -25,7 +25,7 @@ New API needs a test and a section in a guide:
 
 ## Names
 
-`master` only changes through squash-merged pull requests with one concern each. CI checks the names:
+`main` only changes through squash-merged pull requests with one concern each. CI checks the names:
 
 - Titles and commits: `feat(chat): add title helpers`, in English, lower case, no period. `!` marks a breaking change.
 - Branches: `feat/title-helpers`.
