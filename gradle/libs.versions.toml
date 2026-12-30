@@ -3,7 +3,7 @@ kotlin = "2.5.0"
 ktlint-plugin = "15.0.1"
 minecraft = "26.4.1"
 paper = "26.4.1.build.93-beta"
-purpur = "26.4.1.build.2669-experimental"
+purpur = "26.4.1.build.2670-experimental"
 # First version with Minecraft 26.4. Paplin stays a pre-release until 12.2.0 is final.
 commandapi = "12.2.0-SNAPSHOT"
 kotest = "6.3.0"
