@@ -34,7 +34,7 @@ This adds a hook that runs `ktlintCheck` on staged `.kt` files before every comm
 
 ## Branches, commits and pull requests
 
-`master` only changes through pull requests, merged with squash. The `conventions` check enforces the names below.
+`main` only changes through pull requests, merged with squash. The `conventions` check enforces the names below.
 
 **Commits and pull request titles** follow [Conventional Commits](https://www.conventionalcommits.org). The squash commit takes the title of the pull request, and release-please takes the next version and the changelog from these titles, so describe the change for someone using the library:
 
@@ -87,7 +87,7 @@ bun run build    # build and check internal links
 
 - New API comes with a section in a guide. Compile the examples before you commit them.
 - Write `%PAPLIN%`, `%MINECRAFT%`, `%KOTLIN%`, `%COMMANDAPI%` or `%PAPERWEIGHT%` in code blocks instead of a version. The build fills them in from `gradle.properties` and `gradle/libs.versions.toml`.
-- Cloudflare builds and publishes every push to `master`. The API reference is built from the KDoc and published on GitHub Pages with each release, `/api/` leads there.
+- Cloudflare builds and publishes every push to `main`. The API reference is built from the KDoc and published on GitHub Pages with each release, `/api/` leads there.
 
 ## Testing downstream in the example project
 
@@ -125,7 +125,7 @@ During a beta, each of them only counts up `beta.1`, `beta.2` and so on.
 
 ## Release process
 
-1. Merge pull requests to `master`. release-please opens a pull request `chore: release …` with the next version and the changelog, and keeps it up to date.
+1. Merge pull requests to `main`. release-please opens a pull request `chore: release …` with the next version and the changelog, and keeps it up to date.
 2. Open that pull request, click **Approve workflows to run** and merge it once the checks are green. GitHub asks for this click because a bot opened the pull request. The `Release` workflow creates the tag `v2.0.1` and a draft release, runs all tests, publishes to Repsy and the API reference, then publishes the release.
 3. Renovate updates the example project.
 
